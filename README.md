@@ -1,20 +1,25 @@
-# Sarang Wani — portfolio
+# Sarang Wani — Portfolio V4 (Professional Edition)
 
-React + Vite + custom CSS + Supabase. The public page uses the actual resume content, not dummy credentials. No profile photo or resume PDF is bundled; upload a public-safe copy via admin. Public email is included; phone is blank until you opt in. LinkedIn and GitHub URLs are supplied profile links, not independently verified.
+React + Vite + Supabase. Preserves the V3 personal-brand layout and the existing single-document JSONB database. No additional npm packages are required.
 
-## Local preview
-Use Node.js 22 LTS (22.12+). From this directory run `npm install`, then `npm run dev`. Open the URL printed by Vite. Without Supabase, only the public resume-based preview works.
+## Upgrade your existing project
 
-## Enable admin
-1. Create a project at https://supabase.com/dashboard .
-2. Authentication > Users > Add user: create a confirmed email/password account. Use a strong password. Copy the user's UUID. Disable public signups in Auth settings.
-3. Open `schema.sql`, replace `REPLACE_WITH_YOUR_ADMIN_USER_UUID` with that UUID, then run the complete script once in the project's SQL Editor. Do not rerun after success.
-4. Copy `.env.example` to `.env`. In the project's Connect dialog, get Project URL and publishable key (legacy anon key also works). Never use the secret or service_role key. Fill both values. Restart Vite.
-5. Visit `/admin`, sign in, edit content, preview, and publish. Uploaded files are immediately public by URL, even before publishing. Remove private information first; deleting a listing does not delete old storage files. Delete unused objects through the Supabase dashboard. Visitors see changes on reload.
-6. Verify signed-out visitors can read but cannot update or upload. Try admin with a different user if testing permissions. RLS enforces owner-only writes; the UI alone is not a security boundary.
+1. Stop Vite with Ctrl+C. Commit or back up your local project. Export/copy the existing `portfolio.content` JSON from Supabase Table Editor as an additional backup.
+2. Copy the new `src/` files (`main.jsx`, `Portfolio.jsx`, `Admin.jsx`, `data.js`, `style.css`), `index.html`, `vite.config.js`, and `vercel.json` to your existing project. Copy `public/profile.png`, `public/social-preview.png`, and `public/favicon.svg`. Keep `.env`, `.git`, `node_modules`, `package-lock.json`, your configured `schema.sql`, your existing custom files and any replacement resume. If you have not yet installed the V3 resume, copy the included `public/Sarang-Wani-Resume.pdf` (phone removed). Do NOT run schema.sql on your existing database.
+3. Run `npm run dev` and open http://localhost:5173/admin. Sign in using your current account. Under Profile, choose **Apply V4 content updates**, confirm, then Preview draft and Publish changes. This sets the title to Software Developer, changes the tagline to MERN Stack · Full-Stack Web Development, clears the old photo URL so the new bundled PNG is used, adds the supplied Simplilearn credential once, and fills missing BluffCheck case-study fields. Other content stays intact. This is opt-in so a deployed site never silently overwrites database data. If using no database, the updated seed is already visible on the public page.
+4. Review the AI-assisted retouch for likeness. If you want a different photo, upload a PNG in Profile. The default resume's actual revision date was not supplied; set it in Profile → Resume last updated using the real date, not the publish date. The actual date appears on the public page and recruiter view.
+5. The Simplilearn image and verification URL were supplied by the user. They could not be retrieved in this environment. The card is deliberately titled “Simplilearn SkillUp certificate” until you fill in the actual course title, date and credential ID. The viewer attempts to load the original remote image; if blocked it offers the original document and verification links. You can upload the actual image via Admin → Certificates, or use the issuer's URL directly. No credential validity is asserted by the website.
+6. Add genuine recommendation letters via Admin → Recommendations. The section appears only once published entries exist. Achievements are hidden if empty; the admin still supports them. Add verified project outcomes, category, problem, approach, architecture steps separated by arrows/newlines, or an uploaded architecture image. Do not invent outcomes or publish private documents. All uploaded files are public by URL.
+7. `npm run build` on your laptop, then test the public page and admin publishing. Commit after verifying. Vercel can wait.
 
-## Deployment
-Push to a new GitHub repository (do not commit `.env`). Import into Vercel, choose Vite, add the two `VITE_` environment variables, build command `npm run build`, output `dist`. The included rewrite supports `/admin`. The app needs only the public Supabase URL and publishable key. Never add the database password or service-role key. Verify all links and public content after deployment. Update index.html metadata when changing identity/title.
+## Social preview / deployment later
 
-## Scope
-Single administrator, single JSON document, manual publish, public media storage, no custom server, no contact-message database. Contact uses email and links. This is a starter; no live Supabase project or production deployment is included. No concurrent editing protection; use one editor at a time. 
+Before deploying, set `VITE_SITE_URL=https://YOUR-FINAL-DOMAIN` in Vercel environment variables (or use Vercel's production URL if exposed). The Vite HTML transform inserts the canonical URL, absolute OG and Twitter image URLs, and dimensions at build time. The bundled social preview is a static PNG. Update `index.html` and `public/social-preview.png` if branding changes. The Vercel configuration adds noindex headers to `/admin`; admin security is still enforced by the existing Supabase RLS policies. Fonts use Google Fonts (Manrope, Inter, JetBrains Mono) with system fallbacks; no fonts are bundled.
+
+## Fresh installation only
+
+Use Node 22.12+ or another Vite 7-compatible release. `npm install`. Copy `.env.example` to `.env`, enter your Supabase URL and publishable key. In a new Supabase project only, create a confirmed admin user, disable public signups, replace the owner UUID placeholder in `schema.sql`, and run the SQL once. Never use secret/service-role keys in the browser. `npm run dev` starts Vite. Existing users must skip schema setup.
+
+## Validation performed
+
+Offline React/Webpack browser checks: dark and light layouts at 1440, 1200, 1050, 1024, 768, 650, 390, 360 and 320px; no horizontal page overflow and no public-page runtime errors. Recruiter dialog, mobile navigation, project search/category, certificate search/viewer fallback, hidden empty sections and portrait loading passed. Content-upgrade function tested for preservation and duplicate prevention. The actual Vite production build, external font rendering, certificate host access, live authentication/publishing and full accessibility audit were not verified. The mock admin browser test did not finish. Test these on your configured laptop.
